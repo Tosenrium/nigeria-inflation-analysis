@@ -24,7 +24,7 @@ class AnalyticalGoldenTests(unittest.TestCase):
     def setUpClass(cls):
         cls.golden = json.loads(GOLDEN_PATH.read_text(encoding="utf-8"))
         raw_bytes = SOURCE_PATH.read_bytes()
-        blob_header = f"blob {len(raw_bytes)}\\0".encode("ascii")
+        blob_header = f"blob {len(raw_bytes)}\0".encode("ascii")
         cls.git_blob_sha = hashlib.sha1(blob_header + raw_bytes).hexdigest()
         with SOURCE_PATH.open(encoding="utf-8-sig", newline="") as handle:
             cls.rows = list(csv.DictReader(handle))
