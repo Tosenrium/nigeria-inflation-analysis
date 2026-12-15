@@ -43,7 +43,7 @@ At the baseline revision, the processed file has the same 198 monthly records an
 - Production: 1.23
 - Crude Oil Export: 0.78
 
-These are processed values, not source observations. Their imputation method and provenance are not documented in the repository at baseline. Treat them as **unverified imputed values** until the transformation is documented and independently reproduced. Do not interpret them as observed source data.
+These are processed values, not source observations. The committed notebook documents the use of `df[columns_to_fill].interpolate(method="linear")`. An independent row-position linear interpolation check reproduces all three processed values exactly: Crude Oil Price 79.005, Production 1.23, and Crude Oil Export 0.78. They remain imputed values and must be identified as such in downstream analysis; they are not source observations.
 
 ## Validation rules
 
