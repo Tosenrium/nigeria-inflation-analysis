@@ -15,7 +15,7 @@
 
 - `docs/data_dictionary.md`: source schema, metadata limitations, processing contract and baseline fingerprints.
 - `src/nigeria_inflation/validation.py`: standard-library validation CLI for schemas, numeric parsing, unique months, monthly continuity, raw missingness, processed dates and key reconciliation.
-- `tests/test_validation.py`: positive case plus duplicate, missing-month and invalid-derived-date failure cases.
+- `tests/test_validation.py`: positive case plus duplicate, missing-month and invalid-derived-date failure cases.\n- `src/nigeria_inflation/reconciliation.py`: row-by-row comparison of every observed numeric value plus independent reproduction of internal linear interpolation.\n- `tests/test_reconciliation.py`: positive reconciliation and deliberate observed-value/interpolation corruption cases.
 
 ## Run locally
 
@@ -23,10 +23,10 @@ From the repository root:
 
 ```bash
 python -m unittest discover -s tests -v
-python -m src.nigeria_inflation.validation
+python -m src.nigeria_inflation.validation\npython -m src.nigeria_inflation.reconciliation
 ```
 
-The validator reports source missingness rather than silently filling it. It checks the processed dataset's shape, key set and Date derivation; exact numeric reconciliation and the documented provenance of imputed values are a subsequent quality gate.
+The validator reports source missingness rather than silently filling it. The reconciler checks every processed numeric value against its raw source counterpart, then independently reproduces values at source-missing positions using the notebook's documented linear interpolation method. It also checks the derived Date field and row keys.
 
 ## Remaining engineering gates
 
