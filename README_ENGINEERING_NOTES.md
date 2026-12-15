@@ -1,21 +1,25 @@
 # Engineering baseline and implementation notes
 
-## Verified baseline
+## Verified repository baseline
 
-- Default branch at inspection: `main`.
-- Source: `data/NigeriaInflationRates.csv` (198 records, 12 columns).
-- Processed file: `data/processed/cleaned_inflation_data.csv` (198 records, 13 columns).
-- Date coverage: January 2008 through June 2024.
-- Natural key: Year + Month; no duplicate month keys observed.
-- Raw source contains exactly three blank cells: Crude Oil Price, Production and Crude Oil Export, all for April 2023.
-- The processed file contains values for those three cells (79.005, 1.23 and 0.78 respectively). The repository does not currently document the imputation method, so these values are treated as unverified imputed values.
-- The committed notebook is the earlier EDA-oriented notebook. It is preserved unchanged.
+- Source dataset: `data/NigeriaInflationRates.csv` (198 records, 12 columns).
+- Processed dataset: `data/processed/cleaned_inflation_data.csv` (198 records, 13 columns).
+- Monthly coverage: January 2008 through June 2024.
+- Natural key: `Year` + `Month`; the baseline has no duplicate keys or missing months.
+- The raw source contains three blank cells, all in April 2023: Crude Oil Price, Production and Crude Oil Export.
+- The committed notebook derives a first-of-month `Date` and applies `interpolate(method="linear")` to those three crude-oil columns.
+- Independently reproduced April 2023 values: Crude Oil Price 79.005, Production 1.23 and Crude Oil Export 0.78. These are interpolated estimates, not observed source values.
+- The committed notebook is the earlier analysis notebook. The newer expanded notebook and Power BI export bundle are not yet committed to this repository branch.
 
-## First engineering increment
+## Engineering components
 
-- `docs/data_dictionary.md`: source schema, metadata limitations, processing contract and baseline fingerprints.
-- `src/nigeria_inflation/validation.py`: standard-library validation CLI for schemas, numeric parsing, unique months, monthly continuity, raw missingness, processed dates and key reconciliation.
-- `tests/test_validation.py`: positive case plus duplicate, missing-month and invalid-derived-date failure cases.\n- `src/nigeria_inflation/reconciliation.py`: row-by-row comparison of every observed numeric value plus independent reproduction of internal linear interpolation.\n- `tests/test_reconciliation.py`: positive reconciliation and deliberate observed-value/interpolation corruption cases.\n- `tests/fixtures/analytical_golden.json` and `tests/test_analytical_golden.py`: source-fingerprinted regression checks for headline inflation descriptive statistics and correlations with Food, Transport and Health CPI.
+- `docs/data_dictionary.md`: source schema, field metadata limitations, transformation contract and baseline fingerprints.
+- `src/nigeria_inflation/validation.py`: schema, numeric parsing, unique monthly key, continuity, source missingness, processed date and key checks.
+- `src/nigeria_inflation/reconciliation.py`: row-level raw-to-processed comparison, including independent interpolation reproduction.
+- `src/nigeria_inflation/pipeline.py`: deterministic rebuild of the processed dataset from raw source, matching the committed notebook transformation.
+- `tests/test_validation.py`, `tests/test_reconciliation.py`, `tests/test_pipeline.py`: positive and deliberate failure-case coverage.
+- `tests/fixtures/analytical_golden.json` and `tests/test_analytical_golden.py`: source-fingerprinted regression checks for inflation descriptive statistics and CPI Food/Transport/Health correlations.
+- `.github/workflows/data-quality.yml`: automated checks on Python 3.12 and 3.13, including pipeline reproduction and raw-to-processed reconciliation.
 
 ## Run locally
 
@@ -23,15 +27,23 @@ From the repository root:
 
 ```bash
 python -m unittest discover -s tests -v
-python -m src.nigeria_inflation.validation\npython -m src.nigeria_inflation.reconciliation
+python -m src.nigeria_inflation.validation
+python -m src.nigeria_inflation.pipeline --check
+python -m src.nigeria_inflation.reconciliation
 ```
 
-The validator reports source missingness rather than silently filling it. The reconciler checks every processed numeric value against its raw source counterpart, then independently reproduces values at source-missing positions using the notebook's documented linear interpolation method. It also checks the derived Date field and row keys.
+To generate a fresh processed CSV without overwriting the committed file:
+
+```bash
+python -m src.nigeria_inflation.pipeline --output outputs/generated/cleaned_inflation_data.csv
+```
+
+The validator reports source missingness instead of silently filling it. The pipeline only interpolates the three documented crude-oil columns. Its `--check` mode rebuilds the output in memory and compares it with the committed processed dataset. The reconciler independently checks row keys, derived dates, all observed numeric values and the three baseline interpolated values.
 
 ## Remaining engineering gates
 
-1. Document and independently reproduce the transformation that generated the processed CSV.
-2. Add strict row-by-row reconciliation with an explicit approved imputation policy.
-3. Establish analytical golden files from the latest verified notebook outputs.
-4. Add CI and a deliberate bad-data demonstration.
-5. Replace the EDA-centric README with the production-product narrative after the engineering workflow is stable.
+1. Add a complete, reproducible analytical pipeline for the expanded regime, correlation, lag and forecast outputs once the current cleaned notebook and Power BI export bundle are committed or otherwise supplied.
+2. Reconcile all ten Power BI export tables against approved Python outputs.
+3. Add quality and exception report examples, including a deliberately corrupted dataset run.
+4. Replace the public-facing EDA-centric README with the production-product narrative after the end-to-end pipeline is stable.
+5. Add architecture/data-flow documentation and a reproducible demonstration guide.
