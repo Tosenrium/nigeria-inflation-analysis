@@ -15,7 +15,7 @@
 
 - `docs/data_dictionary.md`: source schema, metadata limitations, processing contract and baseline fingerprints.
 - `src/nigeria_inflation/validation.py`: standard-library validation CLI for schemas, numeric parsing, unique months, monthly continuity, raw missingness, processed dates and key reconciliation.
-- `tests/test_validation.py`: positive case plus duplicate, missing-month and invalid-derived-date failure cases.\n- `src/nigeria_inflation/reconciliation.py`: row-by-row comparison of every observed numeric value plus independent reproduction of internal linear interpolation.\n- `tests/test_reconciliation.py`: positive reconciliation and deliberate observed-value/interpolation corruption cases.
+- `tests/test_validation.py`: positive case plus duplicate, missing-month and invalid-derived-date failure cases.\n- `src/nigeria_inflation/reconciliation.py`: row-by-row comparison of every observed numeric value plus independent reproduction of internal linear interpolation.\n- `tests/test_reconciliation.py`: positive reconciliation and deliberate observed-value/interpolation corruption cases.\n- `tests/fixtures/analytical_golden.json` and `tests/test_analytical_golden.py`: source-fingerprinted regression checks for headline inflation descriptive statistics and correlations with Food, Transport and Health CPI.
 
 ## Run locally
 
