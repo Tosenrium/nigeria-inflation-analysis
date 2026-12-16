@@ -1,0 +1,41 @@
+name: Data Quality CI
+
+on:
+  push:
+    branches: ["main", "engineering/**"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  validate-data:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.12", "3.13"]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Run automated validation tests
+        run: python -m unittest discover -s tests -v
+      - name: Validate committed datasets
+        run: python -m src.nigeria_inflation.validation --report outputs/quality/data_validation_report.json
+      - name: Rebuild and verify processed dataset
+        run: python -m src.nigeria_inflation.pipeline --check --report outputs/quality/pipeline_report.json
+      - name: Reconcile processed data to raw source
+        run: python -m src.nigeria_inflation.reconciliation --report outputs/quality/reconciliation_report.json
+      - name: Calculate analytical regression report
+        run: python -m src.nigeria_inflation.analytics --report outputs/quality/analytical_report.json
+      - name: Upload quality and analytical reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-reports-python-${{ matrix.python-version }}
+          path: outputs/quality/*.json
+          if-no-files-found: ignore

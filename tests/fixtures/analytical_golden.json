@@ -1,0 +1,21 @@
+{
+  "source_file": "data/NigeriaInflationRates.csv",
+  "source_git_blob_sha": "22048793e5e273713da02dc39abe0c5e5736c7ce",
+  "record_count": 198,
+  "coverage": {
+    "start": "2008-01",
+    "end": "2024-06"
+  },
+  "metrics": {
+    "inflation_rate": {
+      "count": 198,
+      "mean": 14.068232323232316,
+      "minimum": 7.7,
+      "maximum": 34.19,
+      "sample_std_dev": 5.456105731458888
+    },
+    "correlation_with_cpi_food": 0.8413774978046993,
+    "correlation_with_cpi_transport": 0.8175169063575544,
+    "correlation_with_cpi_health": 0.8155975151394212
+  }
+}
