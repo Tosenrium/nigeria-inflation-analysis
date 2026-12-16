@@ -30,10 +30,12 @@ jobs:
         run: python -m src.nigeria_inflation.pipeline --check --report outputs/quality/pipeline_report.json
       - name: Reconcile processed data to raw source
         run: python -m src.nigeria_inflation.reconciliation --report outputs/quality/reconciliation_report.json
-      - name: Upload validation report
+      - name: Calculate analytical regression report
+        run: python -m src.nigeria_inflation.analytics --report outputs/quality/analytical_report.json
+      - name: Upload quality and analytical reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: data-validation-report-python-${{ matrix.python-version }}
-          path: outputs/quality/data_validation_report.json
+          name: quality-reports-python-${{ matrix.python-version }}
+          path: outputs/quality/*.json
           if-no-files-found: ignore
